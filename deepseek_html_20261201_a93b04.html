@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3: Fun in the Sun! 🌞</title>
+<style>
+  :root {
+    --sun: #FFD166;
+    --sun-dark: #F4A261;
+    --sky: #4CC9F0;
+    --grass: #06D6A0;
+    --ink: #073B4C;
+    --card: #FFFFFF;
+    --purple: #9D4EDD;
+    --pink: #EF476F;
+    --paper: #F0F8FF;
+    --shadow: 0 8px 20px rgba(7, 59, 76, 0.15);
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--sky), var(--sun));
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: sticky; top: 0; z-index: 50;
+  }
+  header h1 { margin: 0; color: var(--ink); font-size: 28px; text-shadow: 2px 2px 0px #fff; }
+  header p { margin: 5px 0 15px; font-weight: bold; color: #fff; text-shadow: 1px 1px 0px var(--ink); font-size: 16px; }
+  
+  /* Nav */
+  nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  nav button {
+    background: #fff; border: 3px solid var(--ink); padding: 8px 16px; border-radius: 20px;
+    font-weight: bold; font-size: 14px; cursor: pointer; color: var(--ink);
+    transition: 0.2s; box-shadow: 0 4px 0 var(--ink);
+  }
+  nav button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+  nav button.active { background: var(--sun); }
+
+  /* Main */
+  main { max-width: 950px; margin: 20px auto; padding: 0 15px 60px; }
+  .phase { display: none; animation: popIn 0.4s ease; }
+  .phase.active { display: block; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+  .title { text-align: center; color: var(--ink); font-size: 24px; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #666; font-size: 16px; margin-bottom: 25px; }
+
+  /* Vocab Cards */
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+  .v-card {
+    background: var(--card); border-radius: 20px; padding: 15px; text-align: center;
+    box-shadow: var(--shadow); border: 3px solid #fff; transition: 0.2s;
+  }
+  .v-card:hover { transform: translateY(-5px); border-color: var(--sun); }
+  .v-icon { width: 70px; height: 70px; margin: 0 auto 10px; display: flex; justify-content: center; align-items: center; }
+  .v-icon svg { width: 100%; height: 100%; }
+  .v-word { font-size: 15px; font-weight: bold; color: var(--ink); margin-bottom: 5px; }
+  .v-trans { font-size: 13px; color: #888; margin-bottom: 10px; font-style: italic; }
+  .v-btns { display: flex; gap: 10px; justify-content: center; }
+  
+  /* Buttons */
+  .btn-audio, .btn-mic {
+    border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 18px;
+    cursor: pointer; display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2); transition: 0.1s;
+  }
+  .btn-audio { background: var(--sky); color: #fff; }
+  .btn-mic { background: var(--pink); color: #fff; }
+  .btn-audio:active, .btn-mic:active { transform: translateY(3px); box-shadow: 0 0 0; }
+  .btn-mic.listening { animation: pulseMic 1s infinite; }
+
+  /* Grammar */
+  .grammar-box {
+    background: var(--card); border-radius: 20px; padding: 25px; text-align: center;
+    box-shadow: var(--shadow); border: 3px solid var(--sky); max-width: 600px; margin: 0 auto;
+  }
+  .g-sentence { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: var(--ink); line-height: 1.5; }
+  .g-gap { display: inline-block; min-width: 150px; border-bottom: 4px dashed var(--pink); color: var(--pink); }
+  .g-options { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .g-opt {
+    background: #f0f0f0; border: 2px solid #ccc; padding: 12px 20px; border-radius: 15px;
+    font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; font-family: inherit;
+  }
+  .g-opt:hover { background: #e0e0e0; }
+  .g-opt.correct { background: var(--grass); color: #fff; border-color: var(--grass); }
+  .g-opt.wrong { background: var(--pink); color: #fff; border-color: var(--pink); animation: shake 0.3s; }
+
+  /* Listening */
+  .listen-box { background: var(--card); border-radius: 20px; padding: 30px; text-align: center; box-shadow: var(--shadow); max-width: 600px; margin: 0 auto; }
+  .big-play { width: 90px; height: 90px; border-radius: 50%; background: var(--sun); border: 4px solid var(--sun-dark); font-size: 40px; cursor: pointer; margin-bottom: 25px; box-shadow: 0 6px 0 var(--sun-dark); }
+  .big-play:active { transform: translateY(6px); box-shadow: 0 0 0; }
+  .listen-options { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+  .l-opt { width: 100px; height: 100px; background: #fff; border: 3px solid #ddd; border-radius: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px; }
+  .l-opt svg { width: 50px; height: 50px; }
+  .l-opt:hover { border-color: var(--sky); }
+  .l-opt.correct { border-color: var(--grass); background: #e6fffa; }
+  .l-opt.wrong { border-color: var(--pink); background: #ffe6eb; animation: shake 0.3s; }
+
+  /* Reading */
+  .read-box { background: var(--card); border-radius: 20px; padding: 25px; box-shadow: var(--shadow); max-width: 700px; margin: 0 auto; border: 3px solid var(--purple); }
+  .read-text { font-size: 18px; line-height: 1.8; margin-bottom: 20px; color: var(--ink); }
+  .read-text .hl { background: var(--sun); padding: 2px 6px; border-radius: 6px; font-weight: bold; }
+  .read-q { font-size: 20px; font-weight: bold; margin-bottom: 15px; color: var(--purple); }
+
+  /* Speaking */
+  .speak-box { background: var(--card); border-radius: 20px; padding: 30px; text-align: center; box-shadow: var(--shadow); max-width: 600px; margin: 0 auto; }
+  .s-target { font-size: 24px; font-weight: bold; margin: 20px 0; color: var(--ink); }
+  .s-feedback { font-size: 20px; font-weight: bold; min-height: 30px; margin-top: 15px; }
+  .s-feedback.ok { color: var(--grass); }
+  .s-feedback.bad { color: var(--pink); }
+
+  /* Final */
+  .final-box { background: var(--card); border-radius: 20px; padding: 40px; text-align: center; box-shadow: var(--shadow); max-width: 500px; margin: 0 auto; }
+  .trophy { font-size: 80px; margin-bottom: 10px; }
+  .score { font-size: 40px; font-weight: bold; color: var(--sun-dark); }
+
+  /* Animations */
+  @keyframes pulseMic {
+    0% { box-shadow: 0 0 0 0 rgba(239, 71, 111, 0.6); }
+    70% { box-shadow: 0 0 0 15px rgba(239, 71, 111, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 71, 111, 0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Progress Bar */
+  .progress-bg { background: #ddd; height: 12px; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: var(--grass); width: 0%; transition: 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Unit 3: Fun in the Sun! 🌞</h1>
+  <p>Let's play outside!</p>
+  <nav id="nav">
+    <button class="active" onclick="goTo(1)">1. Words</button>
+    <button onclick="goTo(2)">2. Grammar</button>
+    <button onclick="goTo(3)">3. Listen</button>
+    <button onclick="goTo(4)">4. Read</button>
+    <button onclick="goTo(5)">5. Speak</button>
+    <button onclick="goTo(6)">6. Finish</button>
+  </nav>
+</header>
+
+<main>
+  <div class="progress-bg"><div class="progress-fill" id="progress"></div></div>
+
+  <!-- SECCIÓN 1: VOCABULARIO (15 PALABRAS) -->
+  <div class="phase active" id="sec1">
+    <h2 class="title">15 Outdoor Activities</h2>
+    <p class="subtitle">Listen, read, and practice saying the words!</p>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </div>
+
+  <!-- SECCIÓN 2: GRAMÁTICA -->
+  <div class="phase" id="sec2">
+    <h2 class="title">Grammar Time! ✨</h2>
+    <p class="subtitle">I like to... / Let's...</p>
+    <div class="grammar-box" id="grammarBox"></div>
+  </div>
+
+  <!-- SECCIÓN 3: LISTENING -->
+  <div class="phase" id="sec3">
+    <h2 class="title">Listen and Choose 🎧</h2>
+    <p class="subtitle">Listen to the sentence and tap the correct picture.</p>
+    <div class="listen-box" id="listenBox"></div>
+  </div>
+
+  <!-- SECCIÓN 4: READING -->
+  <div class="phase" id="sec4">
+    <h2 class="title">Amazing Playgrounds 🛝</h2>
+    <p class="subtitle">Read the story and answer the questions.</p>
+    <div class="read-box" id="readBox"></div>
+  </div>
+
+  <!-- SECCIÓN 5: SPEAKING -->
+  <div class="phase" id="sec5">
+    <h2 class="title">Say it out loud! 🗣️</h2>
+    <p class="subtitle">Tap the microphone and say the sentence.</p>
+    <div class="speak-box" id="speakBox"></div>
+  </div>
+
+  <!-- SECCIÓN 6: FINAL -->
+  <div class="phase" id="sec6">
+    <h2 class="title">Great Job! 🎉</h2>
+    <div class="final-box" id="finalBox"></div>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   ICONOS SVG (15 Actividades)
+   ============================================================ */
+const ICONS = {
+  kite: `<svg viewBox="0 0 64 64"><polygon points="32,4 52,24 32,44 12,24" fill="#EF476F" stroke="#073B4C" stroke-width="2"/><line x1="32" y1="44" x2="32" y2="60" stroke="#073B4C" stroke-width="2"/><line x1="20" y1="24" x2="44" y2="24" stroke="#073B4C" stroke-width="2"/><line x1="32" y1="12" x2="32" y2="36" stroke="#073B4C" stroke-width="2"/></svg>`,
+  rope: `<svg viewBox="0 0 64 64"><path d="M16 16 Q32 4 48 16 T48 48 Q32 60 16 48 T16 16" fill="none" stroke="#F4A261" stroke-width="6" stroke-linecap="round"/><circle cx="16" cy="32" r="4" fill="#073B4C"/><circle cx="48" cy="32" r="4" fill="#073B4C"/></svg>`,
+  game: `<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="24" rx="6" fill="#4CC9F0" stroke="#073B4C" stroke-width="2"/><circle cx="20" cy="32" r="6" fill="#fff"/><circle cx="44" cy="32" r="6" fill="#FFD166"/></svg>`,
+  baseball: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#073B4C" stroke-width="2"/><path d="M16 16 Q24 32 16 48 M48 16 Q40 32 48 48" fill="none" stroke="#EF476F" stroke-width="2" stroke-dasharray="4 4"/></svg>`,
+  basketball: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#F4A261" stroke="#073B4C" stroke-width="2"/><line x1="32" y1="8" x2="32" y2="56" stroke="#073B4C" stroke-width="2"/><line x1="8" y1="32" x2="56" y2="32" stroke="#073B4C" stroke-width="2"/><path d="M16 16 Q32 32 16 48" fill="none" stroke="#073B4C" stroke-width="2"/><path d="M48 16 Q32 32 48 48" fill="none" stroke="#073B4C" stroke-width="2"/></svg>`,
+  hide: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#06D6A0" stroke="#073B4C" stroke-width="2"/><circle cx="24" cy="26" r="4" fill="#fff"/><circle cx="40" cy="26" r="4" fill="#fff"/><circle cx="24" cy="26" r="2" fill="#073B4C"/><circle cx="40" cy="26" r="2" fill="#073B4C"/><path d="M24 40 Q32 48 40 40" fill="none" stroke="#073B4C" stroke-width="3" stroke-linecap="round"/></svg>`,
+  soccer: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#073B4C" stroke-width="2"/><polygon points="32,16 40,24 36,36 28,36 24,24" fill="#073B4C"/></svg>`,
+  bike: `<svg viewBox="0 0 64 64"><circle cx="16" cy="44" r="12" fill="none" stroke="#073B4C" stroke-width="4"/><circle cx="48" cy="44" r="12" fill="none" stroke="#073B4C" stroke-width="4"/><line x1="16" y1="44" x2="32" y2="24" stroke="#073B4C" stroke-width="3"/><line x1="48" y1="44" x2="32" y2="24" stroke="#073B4C" stroke-width="3"/><line x1="24" y1="24" x2="40" y2="24" stroke="#073B4C" stroke-width="3"/></svg>`,
+  roller: `<svg viewBox="0 0 64 64"><path d="M16 40 L32 40 Q48 40 48 52 L16 52 Z" fill="#F4A261" stroke="#073B4C" stroke-width="2"/><circle cx="24" cy="54" r="4" fill="#073B4C"/><circle cx="32" cy="54" r="4" fill="#073B4C"/><circle cx="40" cy="54" r="4" fill="#073B4C"/></svg>`,
+  skate: `<svg viewBox="0 0 64 64"><path d="M12 20 L36 20 L44 40 L56 40 L56 48 L12 48 Z" fill="#9D4EDD" stroke="#073B4C" stroke-width="2"/><circle cx="20" cy="52" r="4" fill="#073B4C"/><circle cx="44" cy="52" r="4" fill="#073B4C"/></svg>`,
+  
+  /* NUEVOS 5 ICONOS */
+  bounce: `<svg viewBox="0 0 64 64"><path d="M12 48 Q32 12 52 48" fill="none" stroke="#073B4C" stroke-width="3" stroke-dasharray="4 4"/><circle cx="32" cy="18" r="10" fill="#EF476F"/><line x1="12" y1="48" x2="8" y2="56" stroke="#073B4C" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="48" x2="56" y2="56" stroke="#073B4C" stroke-width="3" stroke-linecap="round"/></svg>`,
+  catch: `<svg viewBox="0 0 64 64"><circle cx="32" cy="16" r="10" fill="#FFD166" stroke="#073B4C" stroke-width="2"/><path d="M10 48 L24 32 M54 48 L40 32" stroke="#073B4C" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="32" r="4" fill="#F4A261"/><circle cx="40" cy="32" r="4" fill="#F4A261"/></svg>`,
+  tag: `<svg viewBox="0 0 64 64"><circle cx="20" cy="20" r="6" fill="#06D6A0"/><path d="M20 26 L14 42 L22 52" stroke="#073B4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="24" r="6" fill="#4CC9F0"/><path d="M44 30 L38 46 L46 56" stroke="#073B4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="26" y1="34" x2="36" y2="36" stroke="#EF476F" stroke-width="3" stroke-linecap="round"/></svg>`,
+  throw: `<svg viewBox="0 0 64 64"><circle cx="20" cy="20" r="6" fill="#FFD166"/><path d="M20 26 L14 46 L24 54" stroke="#073B4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 30 L38 22" stroke="#073B4C" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="16" r="8" fill="#EF476F"/></svg>`,
+  watch: `<svg viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="4" fill="#073B4C"/><rect x="12" y="20" width="40" height="24" rx="2" fill="#06D6A0"/><circle cx="32" cy="32" r="6" fill="#fff"/><rect x="24" y="48" width="16" height="6" fill="#073B4C"/><rect x="20" y="54" width="24" height="4" rx="2" fill="#073B4C"/></svg>`
+};
+
+/* ============================================================
+   DATOS DE LA UNIDAD 3 (15 PALABRAS EN TOTAL)
+   ============================================================ */
+const VOCAB = [
+  { id: 'kite', word: 'fly a kite', trans: 'volar una cometa' },
+  { id: 'rope', word: 'jump rope', trans: 'saltar la cuerda' },
+  { id: 'game', word: 'play a game', trans: 'jugar un juego' },
+  { id: 'baseball', word: 'play baseball', trans: 'jugar béisbol' },
+  { id: 'basketball', word: 'play basketball', trans: 'jugar baloncesto' },
+  { id: 'hide', word: 'play hide and seek', trans: 'jugar al escondite' },
+  { id: 'soccer', word: 'play soccer', trans: 'jugar fútbol' },
+  { id: 'bike', word: 'ride a bike', trans: 'montar en bicicleta' },
+  { id: 'roller', word: 'rollerblade', trans: 'patinar' },
+  { id: 'skate', word: 'skateboard', trans: 'andar en patineta' },
+  /* Vocabulario 2 */
+  { id: 'bounce', word: 'bounce a ball', trans: 'botar una pelota' },
+  { id: 'catch', word: 'catch a ball', trans: 'atrapar una pelota' },
+  { id: 'tag', word: 'play tag', trans: 'jugar al pilla-pilla' },
+  { id: 'throw', word: 'throw a ball', trans: 'lanzar una pelota' },
+  { id: 'watch', word: 'watch a game', trans: 'ver un partido' }
+];
+
+/* ============================================================
+   GRAMÁTICA Y EJERCICIOS
+   ============================================================ */
+const GRAMMAR = [
+  { text: 'I like to', gap: 'play soccer', options: ['play soccer', 'jump rope', 'fly a kite'], icon: 'soccer' },
+  { text: 'Let\'s', gap: 'fly a kite', options: ['fly a kite', 'ride a bike', 'play baseball'], icon: 'kite' },
+  { text: 'I like to', gap: 'throw a ball', options: ['throw a ball', 'catch a ball', 'watch a game'], icon: 'throw' },
+  { text: 'Let\'s', gap: 'play tag', options: ['play tag', 'play hide and seek', 'play a game'], icon: 'tag' },
+  { text: 'I like to', gap: 'bounce a ball', options: ['bounce a ball', 'catch a ball', 'play basketball'], icon: 'bounce' }
+];
+
+const LISTENING = [
+  { text: 'I like to ride a bike.', correct: 'bike', options: ['bike', 'kite', 'soccer'] },
+  { text: 'Let\'s play hide and seek.', correct: 'hide', options: ['hide', 'baseball', 'rope'] },
+  { text: 'I like to fly a kite.', correct: 'kite', options: ['kite', 'skate', 'game'] },
+  { text: 'Let\'s play soccer.', correct: 'soccer', options: ['soccer', 'basketball', 'roller'] },
+  { text: 'I like to bounce a ball.', correct: 'bounce', options: ['bounce', 'throw', 'catch'] },
+  { text: 'Let\'s watch a game.', correct: 'watch', options: ['watch', 'game', 'tag'] }
+];
+
+const READING_TEXT = `
+  <p>This is a big <span class="hl">playground</span>. The children are happy. It is a sunny day!</p>
+  <p>Tim likes to <span class="hl">play basketball</span>. He has a big orange ball.</p>
+  <p>Sarah likes to <span class="hl">jump rope</span>. She jumps very high!</p>
+  <p>Then, they <span class="hl">play tag</span> and <span class="hl">throw a ball</span>. It is so much fun.</p>
+`;
+const READING_Qs = [
+  { q: 'Who likes to play basketball?', options: ['Tim', 'Sarah', 'The teacher'], answer: 'Tim' },
+  { q: 'What does Sarah like to do?', options: ['Jump rope', 'Play soccer', 'Ride a bike'], answer: 'Jump rope' },
+  { q: 'What do they throw?', options: ['A ball', 'A kite', 'A rope'], answer: 'A ball' }
+];
+
+const SPEAKING = [
+  'I like to play soccer.',
+  'Let\'s fly a kite.',
+  'I like to ride a bike.',
+  'Let\'s play hide and seek.',
+  'I like to bounce a ball.',
+  'Let\'s watch a game.'
+];
+
+/* ============================================================
+   LÓGICA Y FUNCIONES
+   ============================================================ */
+let state = { gIdx: 0, lIdx: 0, rIdx: 0, sIdx: 0, score: 0, maxScore: 20 };
+
+function goTo(n) {
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec' + n).classList.add('active');
+  document.querySelectorAll('nav button')[n - 1].classList.add('active');
+  document.getElementById('progress').style.width = ((n - 1) / 5 * 100) + '%';
+  window.scrollTo(0, 0);
+  
+  if (n === 2) renderGrammar();
+  if (n === 3) renderListening();
+  if (n === 4) renderReading();
+  if (n === 5) renderSpeaking();
+  if (n === 6) renderFinal();
+}
+
+/* --- SONIDOS Y VOZ --- */
+function playDing() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1320].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const s = ctx.currentTime + i * 0.1;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.2, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+      o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + 0.3);
+    });
+  } catch (e) {}
+}
+function playBuzz() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 150;
+    const s = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(0.15, s + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+    o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + 0.3);
+  } catch (e) {}
+}
+function speak(text, rate = 0.85) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate;
+  window.speechSynthesis.speak(u);
+}
+
+/* --- RENDER SECCIÓN 1 (VOCAB) --- */
+function renderVocab() {
+  const grid = document.getElementById('vocabGrid');
+  grid.innerHTML = VOCAB.map(v => `
+    <div class="v-card">
+      <div class="v-icon">${ICONS[v.id]}</div>
+      <div class="v-word">${v.word}</div>
+      <div class="v-trans">${v.trans}</div>
+      <div class="v-btns">
+        <button class="btn-audio" onclick="speak('${v.word}')">🔊</button>
+        <button class="btn-mic" onclick="startMic('${v.word}', this)">🎙️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* --- RENDER SECCIÓN 2 (GRAMMAR) --- */
+function renderGrammar() {
+  const box = document.getElementById('grammarBox');
+  if (state.gIdx >= GRAMMAR.length) {
+    box.innerHTML = `<h3 style="color:var(--grass)">✅ Grammar Master!</h3><p>You finished this part.</p>`;
+    return;
+  }
+  const q = GRAMMAR[state.gIdx];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+  
+  box.innerHTML = `
+    <div style="margin-bottom:10px; font-size:40px;">${ICONS[q.icon]}</div>
+    <div class="g-sentence">${q.text} <span class="g-gap">?</span></div>
+    <div class="g-options">
+      ${opts.map(o => `<button class="g-opt" onclick="checkGrammar(this, '${o}', '${q.gap}')">${o}</button>`).join('')}
+    </div>
+  `;
+}
+function checkGrammar(btn, selected, answer) {
+  if (selected === answer) {
+    btn.classList.add('correct');
+    playDing(); speak(btn.parentElement.parentElement.querySelector('.g-sentence').innerText.replace('?', answer));
+    state.gIdx++; state.score++;
+    document.querySelectorAll('.g-opt').forEach(b => b.style.pointerEvents = 'none');
+    setTimeout(renderGrammar, 1500);
+  } else {
+    btn.classList.add('wrong');
+    playBuzz();
+    setTimeout(() => btn.classList.remove('wrong'), 500);
+  }
+}
+
+/* --- RENDER SECCIÓN 3 (LISTENING) --- */
+function renderListening() {
+  const box = document.getElementById('listenBox');
+  if (state.lIdx >= LISTENING.length) {
+    box.innerHTML = `<h3 style="color:var(--grass)">✅ Listening Master!</h3>`;
+    return;
+  }
+  const q = LISTENING[state.lIdx];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+
+  box.innerHTML = `
+    <button class="big-play" onclick="speak('${q.text}')">🔊</button>
+    <div class="listen-options">
+      ${opts.map(o => `<div class="l-opt" onclick="checkListen(this, '${o}', '${q.correct}')">${ICONS[o]}</div>`).join('')}
+    </div>
+  `;
+}
+function checkListen(el, selected, answer) {
+  if (selected === answer) {
+    el.classList.add('correct'); playDing();
+    state.lIdx++; state.score++;
+    document.querySelectorAll('.l-opt').forEach(b => b.style.pointerEvents = 'none');
+    setTimeout(renderListening, 1200);
+  } else {
+    el.classList.add('wrong'); playBuzz();
+    setTimeout(() => el.classList.remove('wrong'), 500);
+  }
+}
+
+/* --- RENDER SECCIÓN 4 (READING) --- */
+function renderReading() {
+  const box = document.getElementById('readBox');
+  if (state.rIdx >= READING_Qs.length) {
+    box.innerHTML = `<h3 style="color:var(--grass)">✅ Reading Master!</h3>`;
+    return;
+  }
+  const q = READING_Qs[state.rIdx];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+
+  box.innerHTML = `
+    <div class="read-text">${READING_TEXT}</div>
+    <hr style="border:1px dashed #ccc; margin:20px 0;">
+    <div class="read-q">${q.q}</div>
+    <div class="g-options" style="justify-content:flex-start;">
+      ${opts.map(o => `<button class="g-opt" onclick="checkRead(this, '${o}', '${q.answer}')">${o}</button>`).join('')}
+    </div>
+  `;
+}
+function checkRead(btn, selected, answer) {
+  if (selected === answer) {
+    btn.classList.add('correct'); playDing();
+    state.rIdx++; state.score++;
+    document.querySelectorAll('.g-opt').forEach(b => b.style.pointerEvents = 'none');
+    setTimeout(renderReading, 1200);
+  } else {
+    btn.classList.add('wrong'); playBuzz();
+    setTimeout(() => btn.classList.remove('wrong'), 500);
+  }
+}
+
+/* --- RENDER SECCIÓN 5 (SPEAKING) --- */
+function renderSpeaking() {
+  const box = document.getElementById('speakBox');
+  if (state.sIdx >= SPEAKING.length) {
+    box.innerHTML = `<h3 style="color:var(--grass)">✅ Speaking Master!</h3>`;
+    return;
+  }
+  const q = SPEAKING[state.sIdx];
+  box.innerHTML = `
+    <button class="big-play" onclick="speak('${q}')">🔊</button>
+    <div class="s-target">"${q}"</div>
+    <button class="btn-mic" style="width:80px; height:80px; font-size:36px; margin:0 auto;" onclick="startMic('${q}', this)">🎙️</button>
+    <div class="s-feedback" id="speakFeed"></div>
+  `;
+}
+
+/* --- MICRÓFONO GLOBAL --- */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function startMic(target, btnEl) {
+  if (!SpeechRec) {
+    alert("Tu navegador no soporta el micrófono. Usa Google Chrome.");
+    return;
+  }
+  if (btnEl.classList.contains('listening')) return;
+  
+  const rec = new SpeechRec();
+  rec.lang = 'en-US'; rec.interimResults = false;
+  btnEl.classList.add('listening');
+  
+  rec.onresult = (e) => {
+    const heard = e.results[0][0].transcript.toLowerCase();
+    const targetClean = target.toLowerCase().replace(/[^a-z ]/g, '');
+    const targetWords = targetClean.split(' ');
+    const heardWords = heard.split(' ');
+    let matches = 0;
+    targetWords.forEach(w => { if (heardWords.includes(w)) matches++; });
+    const score = matches / targetWords.length;
+
+    if (score >= 0.6) {
+      playDing();
+      if(document.getElementById('speakFeed')) {
+        document.getElementById('speakFeed').innerHTML = "🌟 Perfect!";
+        document.getElementById('speakFeed').className = "s-feedback ok";
+      }
+      if (btnEl.closest('.v-card')) btnEl.style.background = "var(--grass)";
+      if (state.sIdx !== undefined && btnEl.closest('.speak-box')) {
+        state.sIdx++; state.score++;
+        setTimeout(renderSpeaking, 1500);
+      }
+    } else {
+      playBuzz();
+      if(document.getElementById('speakFeed')) {
+        document.getElementById('speakFeed').innerHTML = "❌ Try again!";
+        document.getElementById('speakFeed').className = "s-feedback bad";
+      }
+    }
+  };
+  rec.onerror = () => { btnEl.classList.remove('listening'); };
+  rec.onend = () => { btnEl.classList.remove('listening'); };
+  rec.start();
+}
+
+/* --- RENDER SECCIÓN 6 (FINAL) --- */
+function renderFinal() {
+  const box = document.getElementById('finalBox');
+  const total = state.score;
+  const pct = Math.round((total / state.maxScore) * 100);
+  
+  let icon = pct >= 80 ? '🏆' : '🌟';
+  let msg = pct >= 80 ? 'Superstar!' : 'Good Job!';
+
+  box.innerHTML = `
+    <div class="trophy">${icon}</div>
+    <h3 style="color:var(--sky); font-size:30px; margin:10px 0;">${msg}</h3>
+    <p style="font-size:18px; color:#666;">Your Score:</p>
+    <div class="score">${total} / ${state.maxScore}</div>
+    <button class="btn-audio" style="width:auto; padding:10px 20px; border-radius:15px; margin-top:20px; font-weight:bold; font-size:16px; background:var(--grass);" onclick="location.reload()">Play Again 🔄</button>
+  `;
+  playDing();
+}
+
+/* --- INICIALIZAR --- */
+renderVocab();
+
+</script>
+</body>
+</html>
